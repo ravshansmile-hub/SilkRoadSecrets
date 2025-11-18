@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Travel Tour Booking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    /* GLOBAL */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #1f2937, #020617);
+      color: #f9fafb;
+      overflow-x: hidden;
+      padding: 40px 0;
+    }
+
+    /* BACKGROUND BLOBS */
+    .blob {
+      position: fixed;
+      width: 380px;
+      height: 380px;
+      border-radius: 999px;
+      filter: blur(80px);
+      opacity: 0.5;
+      z-index: -1;
+      animation: floatBg 16s infinite alternate ease-in-out;
+    }
+    .blob.one {
+      background: #22c55e;
+      top: -80px;
+      left: -40px;
+    }
+    .blob.two {
+      background: #3b82f6;
+      bottom: -100px;
+      right: -60px;
+      animation-delay: 4s;
+    }
+    @keyframes floatBg {
+      0% { transform: translate3d(0,0,0) scale(1); }
+      100% { transform: translate3d(40px,-30px,0) scale(1.1); }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1150px;
+      padding: 24px;
+    }
+
+    .card {
+      background: rgba(15,23,42,0.9);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+      border: 1px solid rgba(148,163,184,0.35);
+      backdrop-filter: blur(22px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(96,165,250,0.18), transparent 55%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .7s ease;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .title-block h1 {
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 700;
+      letter-spacing: .03em;
+    }
+
+    .title-block p {
+      margin-top: 6px;
+      color: #9ca3af;
+      font-size: 14px;
+    }
+
+    .badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: radial-gradient(circle at top, rgba(56,189,248,0.35), rgba(15,23,42,0.98));
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 16px #22c55e;
+    }
+
+    /* TOURS GRID */
+    .tours {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 768px) {
+      .tours {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .tours {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* TOUR CARD */
+    .tour-card {
+      position: relative;
+      background: rgba(15,23,42,0.96);
+      border-radius: 20px;
+      padding: 20px;
+      cursor: pointer;
+      border: 1px solid rgba(148,163,184,0.25);
+      transform:
+        perspective(900px)
+        translateY(20px)
+        rotateX(6deg)
+        scale(.95);
+      opacity: 0;
+      transition:
+        transform .5s cubic-bezier(.22,.61,.36,1),
+        box-shadow .45s ease,
+        border-color .45s ease,
+        opacity .4s ease;
+      animation: fadeInUp .9s cubic-bezier(.25,.8,.25,1) forwards;
+      --rx: 0deg;
+      --ry: 0deg;
+    }
+
+    .tour-card:hover {
+      transform:
+        perspective(900px)
+        translateY(-12px)
+        rotateX(0deg)
+        rotateY(0deg)
+        scale(1.06);
+      box-shadow:
+        0 35px 65px rgba(0,0,0,0.85),
+        0 0 35px rgba(96,165,250,0.55);
+      border-color: rgba(96,165,250,1);
+    }
+
+    /* floating breathing */
+    .tour-card.float {
+      animation: fadeInUp .9s cubic-bezier(.25,.8,.25,1) forwards,
+                 floatCard 6s ease-in-out infinite 1.1s;
+    }
+
+    @keyframes fadeInUp {
+      0% {
+        opacity: 0;
+        transform: perspective(900px) translateY(30px) rotateX(12deg) scale(.9);
+      }
+      60% {
+        opacity: .7;
+        transform: perspective(900px) translateY(-6px) rotateX(4deg) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(900px) translateY(0) rotateX(0deg) scale(1);
+      }
+    }
+
+    @keyframes floatCard {
+      0% {
+        transform: translateY(0) scale(1) rotateX(var(--rx)) rotateY(var(--ry));
+      }
+      50% {
+        transform: translateY(-6px) scale(1.015) rotateX(var(--rx)) rotateY(var(--ry));
+      }
+      100% {
+        transform: translateY(0) scale(1) rotateX(var(--rx)) rotateY(var(--ry));
+      }
+    }
+
+    /* shine reflection */
+    .tour-card::after {
+      content: "";
+      position: absolute;
+      top: -120%;
+      left: -120%;
+      width: 250%;
+      height: 250%;
+      background: linear-gradient(
+        120deg,
+        transparent 45%,
+        rgba(255,255,255,0.16) 50%,
+        transparent 55%
+      );
+      transform: rotate(25deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tour-card:hover::after {
+      animation: shineMove 1.1s ease forwards;
+      opacity: 1;
+    }
+
+    @keyframes shineMove {
+      0% { transform: translateX(-160%) rotate(25deg); }
+      100% { transform: translateX(160%) rotate(25deg); }
+    }
+
+    .tour-chip {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-bottom: 8px;
+      letter-spacing: .08em;
+    }
+
+    .tour-title {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .tour-price {
+      margin: 8px 0 12px;
+      color: #a5b4fc;
+      font-size: 15px;
+    }
+
+    .tour-features {
+      list-style: none;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    .tour-features li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #60a5fa;
+    }
+
+    .pill {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(56,189,248,0.6);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      background: rgba(15,23,42,0.96);
+    }
+
+    /* FOOTER */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .footer-text {
+      font-size: 13px;
+      color: #9ca3af;
+      max-width: 420px;
+    }
+
+    .btn-main {
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg,#3b82f6,#22c55e);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 13px 30px rgba(37,99,235,0.7);
+      transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+      white-space: nowrap;
+    }
+
+    .btn-main span {
+      font-size: 18px;
+    }
+
+    .btn-main:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px rgba(22,163,74,0.7);
+      filter: brightness(1.05);
+    }
+
+    .btn-main:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 18px rgba(15,23,42,0.9);
+    }
+
+    @media (max-width: 640px) {
+      .card {
+        padding: 22px 18px;
+        border-radius: 20px;
+      }
+      .footer {
+        align-items: stretch;
+      }
+      .btn-main {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s ease;
+      z-index: 50;
+    }
+    .modal-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: radial-gradient(circle at top, rgba(30,64,175,0.6), rgba(15,23,42,0.98));
+      border-radius: 22px;
+      padding: 24px 22px 20px;
+      border: 1px solid rgba(129,140,248,0.8);
+      box-shadow: 0 22px 50px rgba(0,0,0,0.75);
+      transform: translateY(20px) scale(.97);
+      opacity: 0;
+      transition: transform .3s ease, opacity .3s ease;
+    }
+
+    .modal-backdrop.show .modal {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .modal-tour-label {
+      font-size: 12px;
+      color: #bfdbfe;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: #e5e7eb;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 999px;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(15,23,42,0.7);
+      transform: scale(1.05);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      margin-bottom: 4px;
+      display: block;
+      color: #e5e7eb;
+    }
+
+    .form-input {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,0.7);
+      background: rgba(15,23,42,0.98);
+      color: #f9fafb;
+      padding: 9px 11px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+    }
+
+    .form-input:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 1px rgba(96,165,250,0.8);
+      background: rgba(15,23,42,1);
+    }
+
+    .modal-footer {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.8);
+      background: transparent;
+      color: #e5e7eb;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background .25s ease, color .25s ease, border-color .25s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15,23,42,0.92);
+      border-color: rgba(248,250,252,0.9);
+    }
+
+    .status {
+      font-size: 12px;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    .status.success {
+      color: #bbf7d0;
+    }
+
+    .status.error {
+      color: #fecaca;
+    }
+  </style>
+</head>
+<body>
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <div class="title-block">
+          <h1>Choose Your Perfect Travel Experience</h1>
+          <p>Select a tour category and complete your booking information.</p>
+        </div>
+        <div class="badge">
+          <span class="badge-dot"></span>
+          Auto Booking System
+        </div>
+      </div>
+
+      <div class="tours">
+        <!-- Short Tours -->
+        <div class="tour-card" data-tour="Short Tour">
+          <div class="tour-chip">Quick Trips</div>
+          <div class="tour-title">Short Tours</div>
+          <div class="tour-price">3–5 days · from $650 per person</div>
+          <ul class="tour-features">
+            <li><span class="dot"></span>Samarkand City Tour – $100</li>
+            <li><span class="dot"></span>Bukhara City Tour – $110</li>
+            <li><span class="dot"></span>Khiva City Tour – $75</li>
+            <li><span class="dot"></span>Tashkent City Tour – $80</li>
+            <li><span class="dot"></span>Shakhrisabz Tour – $85</li>
+          </ul>
+          <div class="pill">Short</div>
+        </div>
+
+        <!-- Adventure Tours -->
+        <div class="tour-card" data-tour="Adventure Tour">
+          <div class="tour-chip">Extreme</div>
+          <div class="tour-title">Adventure Tours</div>
+          <div class="tour-price">8–12 days · from $1,800 per person</div>
+          <ul class="tour-features">
+            <li><span class="dot"></span>Urgut Mountain – $120</li>
+            <li><span class="dot"></span>Seven Lakes (Tajikistan) – $250</li>
+            <li><span class="dot"></span>Iskandar Lake – $200</li>
+            <li><span class="dot"></span>Zomin Mountains – $130</li>
+            <li><span class="dot"></span>Chimgan Mountains – $65</li>
+            <li><span class="dot"></span>Ugom-Chotkol – $110</li>
+            <li><span class="dot"></span>Yurt Camping – $90</li>
+          </ul>
+          <div class="pill">Adventure</div>
+        </div>
+
+        <!-- Budget Tours -->
+        <div class="tour-card" data-tour="Budget Tour">
+          <div class="tour-chip">Affordable</div>
+          <div class="tour-title">Budget Tours</div>
+          <div class="tour-price">from $95 per person</div>
+          <ul class="tour-features">
+            <li><span class="dot"></span>Registan Square – $95</li>
+            <li><span class="dot"></span>Siab Bazaar – included</li>
+            <li><span class="dot"></span>Shakhizinda – included</li>
+          </ul>
+          <div class="pill">Budget</div>
+        </div>
+
+        <!-- Cultural Tours -->
+        <div class="tour-card" data-tour="Cultural Tour">
+          <div class="tour-chip">Heritage</div>
+          <div class="tour-title">Cultural Tours</div>
+          <div class="tour-price">from $100 per person</div>
+          <ul class="tour-features">
+            <li><span class="dot"></span>Samarkand City – $100</li>
+            <li><span class="dot"></span>Bukhara City – $110</li>
+            <li><span class="dot"></span>Khiva City – $75</li>
+          </ul>
+          <div class="pill">Cultural</div>
+        </div>
+
+        <!-- Excursions -->
+        <div class="tour-card" data-tour="Excursion">
+          <div class="tour-chip">One-Day</div>
+          <div class="tour-title">Excursions</div>
+          <div class="tour-price">from $60 per person</div>
+          <ul class="tour-features">
+            <li><span class="dot"></span>Plov Masterclass – $60</li>
+            <li><span class="dot"></span>Cultural Village – $70</li>
+          </ul>
+          <div class="pill">Excursion</div>
+        </div>
+
+        <!-- Family Tours -->
+        <div class="tour-card" data-tour="Family Tour">
+          <div class="tour-chip">Family Friendly</div>
+          <div class="tour-title">Family Tours</div>
+          <div class="tour-price">from $120 per person</div>
+          <ul class="tour-features">
+            <li><span class="dot"></span>Samarkand Kids Tour – $120</li>
+            <li><span class="dot"></span>Bukhara Kids Tour – $130</li>
+            <li><span class="dot"></span>Khiva Kids Tour – $90</li>
+          </ul>
+          <div class="pill">Family</div>
+        </div>
+
+        <!-- Pilgrimage Tours -->
+        <div class="tour-card" data-tour="Pilgrimage Tour">
+          <div class="tour-chip">Spiritual</div>
+          <div class="tour-title">Pilgrimage Tours</div>
+          <div class="tour-price">from $110 per person</div>
+          <ul class="tour-features">
+            <li><span class="dot"></span>Imam al-Bukhariy – $150</li>
+            <li><span class="dot"></span>Makhdumi Azam – $140</li>
+            <li><span class="dot"></span>Naqshbandiy – $145</li>
+            <li><span class="dot"></span>Shakhizinda – $110</li>
+          </ul>
+          <div class="pill">Pilgrimage</div>
+        </div>
+
+        <!-- Natural Tours -->
+        <div class="tour-card" data-tour="Natural Tour">
+          <div class="tour-chip">Nature Explorer</div>
+          <div class="tour-title">Natural Tours</div>
+          <div class="tour-price">from $45 per person</div>
+          <ul class="tour-features">
+            <li><span class="dot"></span>Amirsoy Resort – $45</li>
+            <li><span class="dot"></span>Ugom-Chotkol Resort – $110</li>
+            <li><span class="dot"></span>Kizilkum Desert – $80</li>
+            <li><span class="dot"></span>Urgut Mountains – $120</li>
+            <li><span class="dot"></span>Kashkadarya Mountains – $100</li>
+          </ul>
+          <div class="pill">Natural</div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <p class="footer-text">
+          Pick a tour category and leave your contact details. Our team will get back to you shortly with a custom offer.
+        </p>
+        <button class="btn-main" id="openAny">
+          Open booking form <span>›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-tour-label" id="modalTourLabel">Selected tour: —</div>
+          <div class="modal-title">Enter your details</div>
+        </div>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+
+      <form id="bookingForm">
+        <input type="hidden" id="tur" name="tur" />
+
+        <div class="form-group">
+          <label class="form-label" for="ism">First name</label>
+          <input class="form-input" id="ism" name="ism" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="familiya">Last name</label>
+          <input class="form-input" id="familiya" name="familiya" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-input" id="email" type="email" name="email" required />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-main" id="submitBtn">
+            Submit request <span>✈</span>
+          </button>
+        </div>
+
+        <div id="status" class="status"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // PUT YOUR REAL GOOGLE APPS SCRIPT URL HERE (WITH /exec)
+    const scriptURL =
+      "https://script.google.com/macros/s/AKfycbzmU4WFL8BZlzHOLEYMow2m-_srUGG_HKhl6FaXRKZgd9sj02PGn_OWW0UcQ-HXQYP0/exec";
+
+    const cards = document.querySelectorAll(".tour-card");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTourLabel = document.getElementById("modalTourLabel");
+    const hiddenTourInput = document.getElementById("tur");
+    const modalClose = document.getElementById("modalClose");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const openAnyBtn = document.getElementById("openAny");
+    const form = document.getElementById("bookingForm");
+    const statusEl = document.getElementById("status");
+    const submitBtn = document.getElementById("submitBtn");
+
+    let selectedTour = "Short Tour";
+
+    function openModal(tourName) {
+      selectedTour = tourName || selectedTour;
+      modalTourLabel.textContent = "Selected tour: " + selectedTour;
+      hiddenTourInput.value = selectedTour;
+      modalBackdrop.classList.add("show");
+      statusEl.textContent = "";
+      statusEl.className = "status";
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("show");
+    }
+
+    cards.forEach((card) => {
+      card.classList.add("float"); // floating effect
+
+      // open modal on click
+      card.addEventListener("click", () => {
+        const tourName = card.getAttribute("data-tour");
+        openModal(tourName);
+      });
+
+      // cursor parallax
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const rotX = ((y / rect.height) - 0.5) * -18;
+        const rotY = ((x / rect.width) - 0.5) * 18;
+
+        card.style.setProperty("--rx", rotX + "deg");
+        card.style.setProperty("--ry", rotY + "deg");
+      });
+
+      card.addEventListener("mouseleave", () => {
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      });
+    });
+
+    openAnyBtn.addEventListener("click", () => openModal(selectedTour));
+    modalClose.addEventListener("click", closeModal);
+    cancelBtn.addEventListener("click", closeModal);
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      statusEl.textContent = "Sending...";
+      statusEl.className = "status";
+      submitBtn.disabled = true;
+
+      const data = {
+        ism: document.getElementById("ism").value,
+        familiya: document.getElementById("familiya").value,
+        email: document.getElementById("email").value,
+        tur: hiddenTourInput.value,
+      };
+
+      fetch(scriptURL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      })
+        .then((r) => r.text())
+        .then(() => {
+          statusEl.textContent =
+            "Your request has been sent! We will contact you soon.";
+          statusEl.className = "status success";
+          form.reset();
+          submitBtn.disabled = false;
+          setTimeout(closeModal, 1500);
+        })
+        .catch((err) => {
+          console.error(err);
+          statusEl.textContent =
+            "Error occurred. Please try again a bit later.";
+          statusEl.className = "status error";
+          submitBtn.disabled = false;
+        });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Travel Tour Booking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #1f2937, #020617);
+      color: #f9fafb;
+      overflow-x: hidden;
+      padding: 40px 0;
+    }
+
+    .blob { position: fixed; width: 380px; height: 380px; border-radius: 999px; filter: blur(80px); opacity: 0.5; z-index: -1; animation: float 16s infinite alternate ease-in-out; }
+    .blob.one { background: #22c55e; top: -80px; left: -40px; }
+    .blob.two { background: #3b82f6; bottom: -100px; right: -60px; animation-delay: 4s; }
+    @keyframes float { 0% { transform: translate3d(0,0,0) scale(1);} 100% { transform: translate3d(40px,-30px,0) scale(1.1);} }
+
+    .container { width: 100%; max-width: 1150px; padding: 24px; }
+    .card {
+      background: rgba(15,23,42,0.85);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.55);
+      border: 1px solid rgba(148,163,184,0.3);
+      backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at top left, rgba(96,165,250,0.18), transparent 55%);
+      opacity: 0; transition: opacity .7s ease;
+    }
+    .card:hover::before { opacity: 1; }
+
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 16px; }
+    .title-block h1 { font-size: clamp(28px,4vw,38px); font-weight: 700; }
+    .title-block p { margin-top: 6px; color: #9ca3af; font-size: 14px; }
+
+    .badge {
+      padding: 6px 14px; border-radius: 999px; font-size: 12px;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: radial-gradient(circle at top, rgba(56,189,248,0.28), rgba(15,23,42,0.9));
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .badge-dot { width: 8px; height: 8px; border-radius: 999px; background: #22c55e; box-shadow: 0 0 16px #22c55e; }
+
+    .tours { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-bottom: 24px; }
+    .tour-card {
+      animation: fadeInUp .9s cubic-bezier(.25,.8,.25,1) forwards;
+      background: rgba(15,23,42,0.96);
+      border-radius: 20px;
+      padding: 20px;
+      cursor: pointer;
+      border: 1px solid rgba(148,163,184,0.25);
+      transform: perspective(800px) translateY(20px) rotateX(6deg) scale(.95);
+      opacity: 0;
+      transition: transform .5s cubic-bezier(.22,.61,.36,1), box-shadow .45s ease, border-color .45s ease, opacity .4s ease;
+    }
+    }
+    .tour-card:hover {
+      transform: perspective(900px) translateY(-12px) rotateX(0deg) scale(1.06);
+      box-shadow: 0 35px 65px rgba(0,0,0,0.85), 0 0 35px rgba(96,165,250,0.55);
+      border-color: rgba(96,165,250,1);
+    }
+
+    .tour-chip { font-size: 11px; text-transform: uppercase; color: #9ca3af; margin-bottom: 8px; }
+    .tour-title { font-size: 20px; font-weight: 600; }
+    .tour-price { margin: 8px 0 12px; color: #a5b4fc; font-size: 15px; }
+    .tour-features { list-style: none; font-size: 13px; color: #9ca3af; }
+    .tour-features li { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .dot { width: 6px; height: 6px; border-radius: 999px; background: #60a5fa; }
+    .pill { position: absolute; right: 16px; bottom: 16px; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.5); font-size: 11px; text-transform: uppercase; }
+
+    .footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .footer-text { font-size: 13px; color: #9ca3af; }
+    .btn-main {
+      padding: 11px 22px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg,#3b82f6,#22c55e);
+      color: #fff; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: .25s;
+    }
+
+  @keyframes fadeInUp {
+      0% { opacity: 0; transform: perspective(800px) translateY(30px) rotateX(12deg) scale(.9); }
+      60% { opacity: .7; transform: perspective(800px) translateY(-6px) rotateX(4deg) scale(1.02); }
+      100% { opacity: 1; transform: perspective(800px) translateY(0) rotateX(0deg) scale(1); }
+    }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <div class="title-block">
+          <h1>Choose Your Perfect Travel Experience</h1>
+          <p>Select a tour category and complete your booking information.</p>
+        </div>
+        <div class="badge"><span class="badge-dot"></span>Auto Booking System</div>
+      </div>
+
+      <div class="tours">
+
+<!-- Short Tours -->
+<div class="tour-card" data-tour="Short Tour">
+  <div class="tour-chip">Quick Trips</div>
+  <div class="tour-title">Short Tours</div>
+  <div class="tour-price">3–5 days · from $650 per person</div>
+  <ul class="tour-features">
+    <li><span class="dot"></span>Samarkand City Tour – $100</li>
+    <li><span class="dot"></span>Bukhara City Tour – $110</li>
+    <li><span class="dot"></span>Khiva City Tour – $75</li>
+    <li><span class="dot"></span>Tashkent City Tour – $80</li>
+    <li><span class="dot"></span>Shakhrisabz Tour – $85</li>
+  </ul>
+  <div class="pill">Short</div>
+</div>
+
+<!-- Adventure Tours -->
+<div class="tour-card" data-tour="Adventure Tour">
+  <div class="tour-chip">Extreme</div>
+  <div class="tour-title">Adventure Tours</div>
+  <div class="tour-price">8–12 days · from $1,800 per person</div>
+  <ul class="tour-features">
+    <li><span class="dot"></span>Urgut Mountain – $120</li>
+    <li><span class="dot"></span>Seven Lakes (Tajikistan) – $250</li>
+    <li><span class="dot"></span>Iskandar Lake – $200</li>
+    <li><span class="dot"></span>Zomin Mountains – $130</li>
+    <li><span class="dot"></span>Chimgan Mountains – $65</li>
+    <li><span class="dot"></span>Ugom‑Chotkol – $110</li>
+    <li><span class="dot"></span>Yurt Camping – $90</li>
+  </ul>
+  <div class="pill">Adventure</div>
+</div>
+
+<!-- Budget Tours -->
+<div class="tour-card" data-tour="Budget Tour">
+  <div class="tour-chip">Affordable</div>
+  <div class="tour-title">Budget Tours</div>
+  <div class="tour-price">from $95 per person</div>
+  <ul class="tour-features">
+    <li><span class="dot"></span>Registan Square – $95</li>
+    <li><span class="dot"></span>Siab Bazaar – included</li>
+    <li><span class="dot"></span>Shakhizinda – included</li>
+  </ul>
+  <div class="pill">Budget</div>
+</div>
+
+<!-- Cultural Tours -->
+<div class="tour-card" data-tour="Cultural Tour">
+  <div class="tour-chip">Heritage</div>
+  <div class="tour-title">Cultural Tours</div>
+  <div class="tour-price">from $100 per person</div>
+  <ul class="tour-features">
+    <li><span class="dot"></span>Samarkand City – $100</li>
+    <li><span class="dot"></span>Bukhara City – $110</li>
+    <li><span class="dot"></span>Khiva City – $75</li>
+  </ul>
+  <div class="pill">Cultural</div>
+</div>
+
+<!-- Excursions -->
+<div class="tour-card" data-tour="Excursion">
+  <div class="tour-chip">One‑Day</div>
+  <div class="tour-title">Excursions</div>
+  <div class="tour-price">from $60 per person</div>
+  <ul class="tour-features">
+    <li><span class="dot"></span>Plov Masterclass – $60</li>
+    <li><span class="dot"></span>Cultural Village – $70</li>
+  </ul>
+  <div class="pill">Excursion</div>
+</div>
+
+<!-- Family Tours -->
+<div class="tour-card" data-tour="Family Tour">
+  <div class="tour-chip">Family Friendly</div>
+  <div class="tour-title">Family Tours</div>
+  <div class="tour-price">from $120 per person</div>
+  <ul class="tour-features">
+    <li><span class="dot"></span>Samarkand Kids Tour – $120</li>
+    <li><span class="dot"></span>Bukhara Kids Tour – $130</li>
+    <li><span class="dot"></span>Khiva Kids Tour – $90</li>
+  </ul>
+  <div class="pill">Family</div>
+</div>
+
+<!-- Pilgrimage Tours -->
+<div class="tour-card" data-tour="Pilgrimage Tour">
+  <div class="tour-chip">Spiritual</div>
+  <div class="tour-title">Pilgrimage Tours</div>
+  <div class="tour-price">from $110 per person</div>
+  <ul class="tour-features">
+    <li><span class="dot"></span>Imam al‑Bukhariy – $150</li>
+    <li><span class="dot"></span>Makhdumi Azam – $140</li>
+    <li><span class="dot"></span>Naqshbandiy – $145</li>
+    <li><span class="dot"></span>Shakhizinda – $110</li>
+  </ul>
+  <div class="pill">Pilgrimage</div>
+</div>
+
+<!-- Natural Tours -->
+<div class="tour-card" data-tour="Natural Tour">
+  <div class="tour-chip">Nature Explorer</div>
+  <div class="tour-title">Natural Tours</div>
+  <div class="tour-price">from $45 per person</div>
+  <ul class="tour-features">
+    <li><span class="dot"></span>Amirsoy Resort – $45</li>
+    <li><span class="dot"></span>Ugom‑Chotkol Resort – $110</li>
+    <li><span class="dot"></span>Kizilkum Desert – $80</li>
+    <li><span class="dot"></span>Urgut Mountains – $120</li>
+    <li><span class="dot"></span>Kashkadarya Mountains – $100</li>
+  </ul>
+  <div class="pill">Natural</div>
+</div>
+
+</div><div class="tour-title">Short Tours</div><div class="tour-price">3–5 days · from $650 per person</div><ul class="tour-features"><li><span class="dot"></span>City highlights</li><li><span class="dot"></span>Local guide</li><li><span class="dot"></span>Comfort transport</li></ul><div class="pill">Short</div></div>
+
+        <!-- Adventure Tours -->
+        <div class="tour-card" data-tour="Adventure Tour"><div class="tour-chip">Extreme</div><div class="tour-title">Adventure Tours</div><div class="tour-price">8–12 days · from $1,800 per person</div><ul class="tour-features"><li><span class="dot"></span>Trekking</li><li><span class="dot"></span>Camps</li><li><span class="dot"></span>Guide</li></ul><div class="pill">Adventure</div></div>
+
+        <!-- Budget Tours -->
+        <div class="tour-card" data-tour="Budget Tour"><div class="tour-chip">Affordable</div><div class="tour-title">Budget Tours</div><div class="tour-price">7–10 days · from $500 per person</div><ul class="tour-features"><li><span class="dot"></span>Standard hotels</li><li><span class="dot"></span>Group transport</li><li><span class="dot"></span>Popular spots</li></ul><div class="pill">Budget</div></div>
+
+        <!-- Cultural Tours -->
+        <div class="tour-card" data-tour="Cultural Tour"><div class="tour-chip">Heritage</div><div class="tour-title">Cultural Tours</div><div class="tour-price">7–10 days · from $1,050 per person</div><ul class="tour-features"><li><span class="dot"></span>Museums</li><li><span class="dot"></span>Landmarks</li><li><span class="dot"></span>Local life</li></ul><div class="pill">Cultural</div></div>
+
+        <!-- Excursions -->
+        <div class="tour-card" data-tour="Excursion"><div class="tour-chip">One-Day Trips</div><div class="tour-title">Excursions</div><div class="tour-price">Day trips · from $80 per person</div><ul class="tour-features"><li><span class="dot"></span>City tours</li><li><span class="dot"></span>Nature spots</li><li><span class="dot"></span>Guide</li></ul><div class="pill">Excursion</div></div>
+
+        <!-- Family Tours -->
+        <div class="tour-card" data-tour="Family Tour"><div class="tour-chip">Family Friendly</div><div class="tour-title">Family Tours</div><div class="tour-price">5–8 days · from $900 per person</div><ul class="tour-features"><li><span class="dot"></span>Kids activities</li><li><span class="dot"></span>Family hotels</li><li><span class="dot"></span>Relaxed schedule</li></ul><div class="pill">Family</div></div>
+
+        <!-- Pilgrimage Tours -->
+        <div class="tour-card" data-tour="Pilgrimage Tour"><div class="tour-chip">Spiritual Journey</div><div class="tour-title">Pilgrimage Tours</div><div class="tour-price">7–9 days · from $1,100 per person</div><ul class="tour-features"><li><span class="dot"></span>Holy sites</li><li><span class="dot"></span>Historic mosques</li><li><span class="dot"></span>Comfort transport</li></ul><div class="pill">Pilgrimage</div></div>
+
+        <!-- Natural Tours -->
+        <div class="tour-card" data-tour="Natural Tour"><div class="tour-chip">Nature Explorer</div><div class="tour-title">Natural Tours</div><div class="tour-price">2–4 days · from $350 per person</div><ul class="tour-features"><li><span class="dot"></span>Mountain trekking</li><li><span class="dot"></span>Lake trips</li><li><span class="dot"></span>Eco travel</li></ul><div class="pill">Natural</div></div>
+
+      </div><div class="tour-title">Short Tours</div><div class="tour-price">2–4 days compact adventures</div><ul class="tour-features"><li><span class="dot"></span>City highlights</li><li><span class="dot"></span>Local guide</li><li><span class="dot"></span>Comfort transport</li></ul><div class="pill">Short</div></div>
+
+        <div class="tour-card" data-tour="Adventure Tour"><div class="tour-chip">Extreme</div><div class="tour-title">Adventure Tours</div><div class="tour-price">Mountains & adrenaline</div><ul class="tour-features"><li><span class="dot"></span>Trekking</li><li><span class="dot"></span>Camps</li><li><span class="dot"></span>Guide</li></ul><div class="pill">Adventure</div></div>
+
+        <div class="tour-card" data-tour="Budget Tour"><div class="tour-chip">Affordable</div><div class="tour-title">Budget Tours</div><div class="tour-price">Cheap & comfortable routes</div><ul class="tour-features"><li><span class="dot"></span>Standard hotels</li><li><span class="dot"></span>Group transport</li><li><span class="dot"></span>Popular spots</li></ul><div class="pill">Budget</div></div>
+
+        <div class="tour-card" data-tour="Cultural Tour"><div class="tour-chip">Heritage</div><div class="tour-title">Cultural Tours</div><div class="tour-price">History & traditions</div><ul class="tour-features"><li><span class="dot"></span>Museums</li><li><span class="dot"></span>Landmarks</li><li><span class="dot"></span>Local life</li></ul><div class="pill">Cultural</div></div>
+
+        <div class="tour-card" data-tour="Excursion"><div class="tour-chip">One-Day Trips</div><div class="tour-title">Excursions</div><div class="tour-price">Guided daily trips</div><ul class="tour-features"><li><span class="dot"></span>City tours</li><li><span class="dot"></span>Nature spots</li><li><span class="dot"></span>Guide</li></ul><div class="pill">Excursion</div></
